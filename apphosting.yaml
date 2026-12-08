@@ -1,4 +1,4 @@
-# Firebase App Hosting configuration (recommended for Next.js App Router + API routes)
+# Firebase App Hosting configuration (Next.js App Router + API routes)
 # https://firebase.google.com/docs/app-hosting/configure
 runConfig:
   cpu: 1
@@ -7,8 +7,8 @@ runConfig:
   minInstances: 0
   maxInstances: 4
 
-# Add your Firebase Web App config and SESSION_SECRET in the Firebase Console
-# (App Hosting -> Backend -> Settings -> Environment) or via `firebase apphosting:secrets:set`.
+# Add these variables in Firebase Console (App Hosting -> Backend -> Settings -> Environment)
+# or via `firebase apphosting:secrets:set`.
 # Note: firebase-admin automatically uses Application Default Credentials on App Hosting.
 env:
   - variable: NEXT_PUBLIC_FIREBASE_API_KEY
@@ -43,4 +43,3 @@ env:
     secret: SESSION_SECRET
     availability:
       - RUNTIME
-
