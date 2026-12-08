@@ -22,7 +22,9 @@ export function isFirebaseAdminConfigured(): boolean {
         process.env.FIREBASE_CLIENT_EMAIL &&
         process.env.FIREBASE_PRIVATE_KEY) ||
       process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-      process.env.K_SERVICE
+      process.env.K_SERVICE ||
+      process.env.FIREBASE_CONFIG ||
+      process.env.FIREBASE_APP_HOSTING_URL
   );
 }
 
