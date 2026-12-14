@@ -163,7 +163,7 @@ export default function HomePage() {
             </Button>
 
             <p className="text-xs text-center text-muted-foreground">
-              The first Google account to sign in becomes Admin. All other users must have their Gmail and role pre-approved by the Admin.
+              All users must have their Gmail and role pre-approved by the Admin.
             </p>
           </CardContent>
         </Card>
