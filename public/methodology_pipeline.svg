@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="fig" xmlns="http://www.w3.org/2000/svg" viewBox="0 28 1500 948">
+  <style>
+    text { font-family: Helvetica, Arial, sans-serif; }
+    .pt  { font-size: 15px; font-weight: bold; fill: #1a1a1a; }
+    .ref { font-size: 12px; font-style: italic; fill: #666; }
+    .num { font-size: 12px; font-weight: bold; fill: #fff; }
+    .t   { font-size: 12.5px; font-weight: bold; fill: #1a1a1a; }
+    .s   { font-size: 10.5px; fill: #444; }
+    .n   { font-size: 10px; font-style: italic; fill: #555; }
+    .big { font-size: 13px; font-weight: bold; }
+    .lbl { font-size: 10.5px; font-style: italic; fill: #333; }
+    .ln  { fill: none; stroke: #333; stroke-width: 1.6; }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#333"/>
+    </marker>
+
+    <symbol id="i-telegram" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="23" fill="#29a9eb"/>
+      <path d="M10 23.5 L35 13.5 C36.2 13 37.2 13.7 36.8 15.4 L32.6 35 C32.3 36.4 31.4 36.7 30.2 36 L23.8 31.3 L20.7 34.3 C20.4 34.6 20.1 34.9 19.5 34.9 L19.9 28.4 L31.7 17.7 C32.2 17.2 31.6 17 30.9 17.4 L16.3 26.6 L10 24.7 C8.7 24.3 8.7 23.4 10 23.5Z" fill="#fff"/>
+    </symbol>
+
+    <symbol id="i-keywords" viewBox="0 0 48 48">
+      <path d="M8 3h20l8 8v34H8z" fill="#fff" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M28 3v8h8" fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M13 17h16M13 23h12M13 29h8" stroke="#6c8ebf" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="31" cy="33" r="7.5" fill="#dae8fc" stroke="#333" stroke-width="2.2"/>
+      <path d="M36.5 38.5l7 7" stroke="#333" stroke-width="3.2" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="i-network" viewBox="0 0 48 48">
+      <path d="M24 24L10 12M24 24L38 10M24 24L41 30M24 24L14 40M24 24L31 42M10 12L5 27M38 10L41 30" stroke="#333" stroke-width="1.6"/>
+      <circle cx="24" cy="24" r="6" fill="#6c8ebf" stroke="#333" stroke-width="1.5"/>
+      <circle cx="10" cy="12" r="4" fill="#dae8fc" stroke="#333" stroke-width="1.5"/>
+      <circle cx="38" cy="10" r="4" fill="#dae8fc" stroke="#333" stroke-width="1.5"/>
+      <circle cx="41" cy="30" r="4" fill="#dae8fc" stroke="#333" stroke-width="1.5"/>
+      <circle cx="14" cy="40" r="4" fill="#dae8fc" stroke="#333" stroke-width="1.5"/>
+      <circle cx="31" cy="42" r="3.3" fill="#dae8fc" stroke="#333" stroke-width="1.5"/>
+      <circle cx="5" cy="27" r="3" fill="#dae8fc" stroke="#333" stroke-width="1.5"/>
+    </symbol>
+
+    <symbol id="i-db" viewBox="0 0 48 48">
+      <path d="M7 10v28c0 3.3 7.6 6 17 6s17-2.7 17-6V10" fill="#dae8fc" stroke="#333" stroke-width="2"/>
+      <path d="M7 19.5c0 3.3 7.6 6 17 6s17-2.7 17-6M7 29c0 3.3 7.6 6 17 6s17-2.7 17-6" fill="none" stroke="#333" stroke-width="2"/>
+      <ellipse cx="24" cy="10" rx="17" ry="6" fill="#f0f6ff" stroke="#333" stroke-width="2"/>
+    </symbol>
+
+    <symbol id="i-dedup" viewBox="0 0 48 48">
+      <rect x="5" y="5" width="22" height="28" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+      <path d="M9 13h14M9 19h10M9 25h12" stroke="#999" stroke-width="2"/>
+      <rect x="19" y="14" width="23" height="29" rx="2" fill="#d5e8d4" stroke="#333" stroke-width="2"/>
+      <text x="30.5" y="35" text-anchor="middle" font-size="17" font-weight="bold" fill="#333">≈</text>
+    </symbol>
+
+    <symbol id="i-privacy" viewBox="0 0 48 48">
+      <text x="24" y="33" text-anchor="middle" font-size="27" font-weight="bold" fill="#333">@</text>
+      <circle cx="24" cy="24" r="20" fill="none" stroke="#b85450" stroke-width="3.2"/>
+      <path d="M10 38L38 10" stroke="#b85450" stroke-width="3.2"/>
+    </symbol>
+
+    <symbol id="i-lang" viewBox="0 0 48 48">
+      <rect x="3" y="5" width="26" height="26" rx="4" fill="#d5e8d4" stroke="#333" stroke-width="2"/>
+      <text x="16" y="25" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">A</text>
+      <rect x="19" y="18" width="26" height="26" rx="4" fill="#fff" stroke="#333" stroke-width="2"/>
+      <text x="32" y="37.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">Я</text>
+    </symbol>
+
+    <symbol id="i-funnel" viewBox="0 0 48 48">
+      <circle cx="12" cy="4" r="2.2" fill="#82b366"/><circle cx="20" cy="3" r="2.2" fill="#82b366"/>
+      <circle cx="28" cy="4.5" r="2.2" fill="#82b366"/><circle cx="36" cy="3" r="2.2" fill="#82b366"/>
+      <path d="M4 10h40L28 27v13l-8 5V27z" fill="#d5e8d4" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="i-docok" viewBox="0 0 48 48">
+      <path d="M7 3h20l8 8v34H7z" fill="#fff" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M27 3v8h8" fill="none" stroke="#333" stroke-width="2"/>
+      <path d="M12 17h16M12 23h16M12 29h10" stroke="#82b366" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="35" cy="36" r="9" fill="#82b366" stroke="#fff" stroke-width="1.5"/>
+      <path d="M30.5 36l3 3 6-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="i-neural" viewBox="0 0 48 48">
+      <path d="M8 12L24 8M8 12L24 18.7M8 12L24 29.3M8 12L24 40M8 24L24 8M8 24L24 18.7M8 24L24 29.3M8 24L24 40M8 36L24 8M8 36L24 18.7M8 36L24 29.3M8 36L24 40M24 8L40 18M24 18.7L40 18M24 29.3L40 18M24 40L40 18M24 8L40 30M24 18.7L40 30M24 29.3L40 30M24 40L40 30" stroke="#999" stroke-width="1"/>
+      <g fill="#9673a6" stroke="#333" stroke-width="1.3">
+        <circle cx="8" cy="12" r="3.6"/><circle cx="8" cy="24" r="3.6"/><circle cx="8" cy="36" r="3.6"/>
+        <circle cx="24" cy="8" r="3.6"/><circle cx="24" cy="18.7" r="3.6"/><circle cx="24" cy="29.3" r="3.6"/><circle cx="24" cy="40" r="3.6"/>
+        <circle cx="40" cy="18" r="3.6" fill="#e1d5e7"/><circle cx="40" cy="30" r="3.6" fill="#e1d5e7"/>
+      </g>
+    </symbol>
+
+    <symbol id="i-umap" viewBox="0 0 48 48">
+      <path d="M3 18h13v13H3z M9 12h13v13H9z M3 18l6-6 M16 18l6-6 M16 31l6-6 M3 31l6-6" fill="none" stroke="#333" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M21 37h7 m-3 -3 l3 3 l-3 3" fill="none" stroke="#9673a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="29" y="22" width="17" height="17" fill="#e1d5e7" stroke="#333" stroke-width="1.6"/>
+      <g fill="#9673a6"><circle cx="33" cy="27" r="1.7"/><circle cx="37" cy="31" r="1.7"/><circle cx="42" cy="26" r="1.7"/><circle cx="35" cy="35" r="1.7"/><circle cx="42" cy="34" r="1.7"/></g>
+    </symbol>
+
+    <symbol id="i-density" viewBox="0 0 48 48">
+      <ellipse cx="16" cy="17" rx="12.5" ry="10" fill="#f3ecf7" stroke="#9673a6" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <ellipse cx="16" cy="17" rx="6" ry="4.5" fill="#c9b3d9"/>
+      <ellipse cx="33" cy="33" rx="12" ry="11" fill="#f3ecf7" stroke="#9673a6" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <ellipse cx="33" cy="33" rx="6" ry="5" fill="#c9b3d9"/>
+      <g fill="#333"><circle cx="13" cy="16" r="1.5"/><circle cx="18" cy="18" r="1.5"/><circle cx="16" cy="13" r="1.5"/><circle cx="31" cy="33" r="1.5"/><circle cx="35" cy="31" r="1.5"/><circle cx="34" cy="36" r="1.5"/></g>
+      <g fill="#aaa"><circle cx="40" cy="8" r="1.5"/><circle cx="6" cy="40" r="1.5"/><circle cx="44" cy="15" r="1.5"/></g>
+    </symbol>
+
+    <symbol id="i-clusters" viewBox="0 0 48 48">
+      <g fill="#b85450"><circle cx="11" cy="12" r="2.8"/><circle cx="16" cy="9" r="2.8"/><circle cx="14" cy="16" r="2.8"/><circle cx="8" cy="17" r="2.8"/></g>
+      <g fill="#82b366"><circle cx="34" cy="10" r="2.8"/><circle cx="39" cy="13" r="2.8"/><circle cx="33" cy="16" r="2.8"/><circle cx="38" cy="7" r="2.8"/></g>
+      <g fill="#6c8ebf"><circle cx="12" cy="34" r="2.8"/><circle cx="17" cy="38" r="2.8"/><circle cx="10" cy="40" r="2.8"/><circle cx="18" cy="32" r="2.8"/></g>
+      <g fill="#d79b00"><circle cx="35" cy="34" r="2.8"/><circle cx="40" cy="38" r="2.8"/><circle cx="33" cy="40" r="2.8"/><circle cx="40" cy="31" r="2.8"/></g>
+      <g fill="#bbb"><circle cx="25" cy="24" r="1.8"/><circle cx="26" cy="5" r="1.8"/><circle cx="4" cy="26" r="1.8"/></g>
+    </symbol>
+
+    <symbol id="i-globe" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="19" fill="#ffe6cc" stroke="#333" stroke-width="2"/>
+      <ellipse cx="24" cy="24" rx="8.5" ry="19" fill="none" stroke="#333" stroke-width="1.6"/>
+      <path d="M5 24h38M8 14h32M8 34h32M24 5v38" fill="none" stroke="#333" stroke-width="1.6"/>
+    </symbol>
+
+    <symbol id="i-stop" viewBox="0 0 48 48">
+      <path d="M5 12h11M20 12h9M33 12h10M5 24h15M24 24h8M36 24h7M5 36h8M17 36h13M34 36h9" stroke="#333" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M18 8l12 8M22 20l12 8M3 32l12 8" stroke="#b85450" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="i-bars" viewBox="0 0 48 48">
+      <path d="M5 3v42" stroke="#333" stroke-width="2"/>
+      <g fill="#d79b00" stroke="#333" stroke-width="1.2">
+        <rect x="6" y="6" width="36" height="6"/><rect x="6" y="15" width="28" height="6"/>
+        <rect x="6" y="24" width="21" height="6" fill="#f0c27a"/><rect x="6" y="33" width="14" height="6" fill="#f7dcae"/>
+      </g>
+    </symbol>
+
+    <symbol id="i-centroid" viewBox="0 0 48 48">
+      <g fill="#999"><circle cx="8" cy="10" r="2.2"/><circle cx="15" cy="7" r="2.2"/><circle cx="14" cy="15" r="2.2"/><circle cx="6" cy="17" r="2.2"/>
+        <circle cx="34" cy="12" r="2.2"/><circle cx="41" cy="9" r="2.2"/><circle cx="40" cy="18" r="2.2"/>
+        <circle cx="18" cy="36" r="2.2"/><circle cx="26" cy="40" r="2.2"/><circle cx="25" cy="32" r="2.2"/><circle cx="18" cy="43" r="2.2"/></g>
+      <path d="M7 9l6 6M13 9l-6 6 M35 10l5 5M40 10l-5 5 M19 34l5 5M24 34l-5 5" stroke="#b85450" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="i-dendro" viewBox="0 0 48 48">
+      <path d="M6 44V33H14V44 M22 44V35H30V44 M10 33V22H26V35 M38 44V29H44V44 M18 22V10H41V29 M29.5 10V3" fill="none" stroke="#333" stroke-width="2"/>
+      <path d="M2 26H46" stroke="#b85450" stroke-width="1.8" stroke-dasharray="3 2"/>
+    </symbol>
+
+    <symbol id="i-grid16" viewBox="0 0 48 48">
+      <g stroke="#333" stroke-width="1">
+        <rect x="3" y="3" width="9" height="9" fill="#f8cecc"/><rect x="14" y="3" width="9" height="9" fill="#dae8fc"/><rect x="25" y="3" width="9" height="9" fill="#d5e8d4"/><rect x="36" y="3" width="9" height="9" fill="#fff2cc"/>
+        <rect x="3" y="14" width="9" height="9" fill="#e1d5e7"/><rect x="14" y="14" width="9" height="9" fill="#ffe6cc"/><rect x="25" y="14" width="9" height="9" fill="#f8cecc"/><rect x="36" y="14" width="9" height="9" fill="#dae8fc"/>
+        <rect x="3" y="25" width="9" height="9" fill="#d5e8d4"/><rect x="14" y="25" width="9" height="9" fill="#fff2cc"/><rect x="25" y="25" width="9" height="9" fill="#e1d5e7"/><rect x="36" y="25" width="9" height="9" fill="#ffe6cc"/>
+        <rect x="3" y="36" width="9" height="9" fill="#dae8fc"/><rect x="14" y="36" width="9" height="9" fill="#f8cecc"/><rect x="25" y="36" width="9" height="9" fill="#d5e8d4"/><rect x="36" y="36" width="9" height="9" fill="#fff2cc"/>
+      </g>
+    </symbol>
+
+    <symbol id="i-robot" viewBox="0 0 48 48">
+      <path d="M24 13V7" stroke="#333" stroke-width="2"/><circle cx="24" cy="5.5" r="2.8" fill="#b85450" stroke="#333" stroke-width="1.5"/>
+      <rect x="5" y="22" width="4" height="10" rx="1.5" fill="#333"/><rect x="39" y="22" width="4" height="10" rx="1.5" fill="#333"/>
+      <rect x="9" y="13" width="30" height="27" rx="7" fill="#f8cecc" stroke="#333" stroke-width="2"/>
+      <circle cx="18" cy="24" r="3.4" fill="#333"/><circle cx="30" cy="24" r="3.4" fill="#333"/>
+      <path d="M17 33h14" stroke="#333" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="i-sheet" viewBox="0 0 48 48">
+      <rect x="5" y="5" width="38" height="38" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+      <rect x="5" y="5" width="38" height="9" fill="#f8cecc" stroke="#333" stroke-width="2"/>
+      <path d="M5 23.5H43M5 33H43M17 5V43M30 5V43" stroke="#333" stroke-width="1.4"/>
+      <path d="M33 20l2 2 4-4M33 29.5l2 2 4-4" fill="none" stroke="#82b366" stroke-width="1.8"/>
+      <path d="M33 38l5 0" stroke="#b85450" stroke-width="2"/>
+    </symbol>
+
+    <symbol id="i-people" viewBox="0 0 48 48">
+      <circle cx="10" cy="15" r="5.5" fill="#fff2cc" stroke="#333" stroke-width="1.6"/>
+      <path d="M1 40c0-7 4-12 9-12s9 5 9 12z" fill="#fff2cc" stroke="#333" stroke-width="1.6"/>
+      <circle cx="38" cy="15" r="5.5" fill="#fff2cc" stroke="#333" stroke-width="1.6"/>
+      <path d="M29 40c0-7 4-12 9-12s9 5 9 12z" fill="#fff2cc" stroke="#333" stroke-width="1.6"/>
+      <circle cx="24" cy="13" r="7" fill="#ffd966" stroke="#333" stroke-width="1.8"/>
+      <path d="M12 45c0-9 5.4-15 12-15s12 6 12 15z" fill="#ffd966" stroke="#333" stroke-width="1.8"/>
+    </symbol>
+
+    <symbol id="i-chat" viewBox="0 0 48 48">
+      <path d="M18 19h27v18h-4v7l-7-7H18z" fill="#fff" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M3 5h27v18H14l-7 7v-7H3z" fill="#fff2cc" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+      <g fill="#333"><circle cx="10" cy="14" r="1.8"/><circle cx="16.5" cy="14" r="1.8"/><circle cx="23" cy="14" r="1.8"/></g>
+      <path d="M25 28h14M25 32h9" stroke="#999" stroke-width="2"/>
+    </symbol>
+
+    <symbol id="i-award" viewBox="0 0 48 48">
+      <path d="M15 34l-5 12 6-3 4 5 4-11M33 34l5 12-6-3-4 5-4-11" fill="#b85450" stroke="#333" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="24" cy="21" r="17" fill="#f8cecc" stroke="#b85450" stroke-width="2.5"/>
+      <polygon points="24,9 27.1,17.8 36.4,18 29,23.7 31.6,32.6 24,27.4 16.4,32.6 19,23.7 11.6,18 20.9,17.8" fill="#b85450"/>
+    </symbol>
+  </defs>
+
+  <rect x="20" y="50" width="320" height="450" rx="10" fill="#f5f9ff" stroke="#6c8ebf" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="42" cy="73" r="11" fill="#6c8ebf"/><text class="num" x="42" y="77.5" text-anchor="middle">1</text>
+  <text class="pt" x="60" y="78">Data Collection</text>
+
+  <use href="#i-telegram" x="65" y="98" width="60" height="60"/>
+  <text class="t" x="95" y="176" text-anchor="middle">Public Telegram</text>
+  <text class="t" x="95" y="191" text-anchor="middle">channels</text>
+  <text class="s" x="95" y="206" text-anchor="middle">Jan 2025 – Sep 2026</text>
+
+  <use href="#i-keywords" x="235" y="98" width="60" height="60"/>
+  <text class="t" x="265" y="176" text-anchor="middle">Keyword corpus</text>
+  <text class="t" x="265" y="191" text-anchor="middle">(curated)</text>
+  <text class="s" x="265" y="206" text-anchor="middle">deepfakes, tools, detectors…</text>
+
+  <path class="ln" d="M100 214 L150 248" marker-end="url(#arr)"/>
+  <path class="ln" d="M260 214 L210 248" marker-end="url(#arr)"/>
+
+  <rect x="55" y="250" width="250" height="56" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.4"/>
+  <use href="#i-network" x="64" y="258" width="40" height="40"/>
+  <text class="t" x="112" y="274">DataForTransparency</text>
+  <text class="s" x="112" y="291">snowball crawl + keyword query</text>
+
+  <path class="ln" d="M180 306 V334" marker-end="url(#arr)"/>
+
+  <use href="#i-db" x="146" y="336" width="68" height="64"/>
+  <text class="t" x="180" y="420" text-anchor="middle">Raw dataset</text>
+  <text class="s" x="180" y="436" text-anchor="middle">channels · messages · feed IDs</text>
+  <text class="s" x="180" y="451" text-anchor="middle">views · forwards · followers</text>
+
+  <rect x="45" y="462" width="270" height="26" rx="5" fill="#fff" stroke="#6c8ebf" stroke-dasharray="3 2"/>
+  <text class="n" x="180" y="479" text-anchor="middle">EDA: LangDetect + Sweetviz (multilingual corpus)</text>
+
+  <path class="ln" d="M216 368 H360 V123 H398" marker-end="url(#arr)"/>
+  <text class="lbl" x="290" y="361" text-anchor="middle">raw messages</text>
+
+  <rect x="380" y="50" width="330" height="450" rx="10" fill="#f6fbf4" stroke="#82b366" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="402" cy="73" r="11" fill="#82b366"/><text class="num" x="402" y="77.5" text-anchor="middle">2</text>
+  <text class="pt" x="420" y="78">Pre-processing &amp; Filtering</text>
+
+  <rect x="400" y="96" width="290" height="54" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.4"/>
+  <use href="#i-dedup" x="408" y="104" width="38" height="38"/>
+  <text class="t" x="456" y="118">Deduplication</text>
+  <text class="s" x="456" y="135">exact + near-dup (TF-IDF 3–5g, cos &gt; 0.95)</text>
+  <path class="ln" d="M545 150 V162" marker-end="url(#arr)"/>
+
+  <rect x="400" y="164" width="290" height="54" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.4"/>
+  <use href="#i-privacy" x="408" y="172" width="38" height="38"/>
+  <text class="t" x="456" y="186">Noise &amp; privacy filtering</text>
+  <text class="s" x="456" y="203">removed URLs, /start commands, @usernames</text>
+  <path class="ln" d="M545 218 V230" marker-end="url(#arr)"/>
+
+  <rect x="400" y="232" width="290" height="54" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.4"/>
+  <use href="#i-lang" x="408" y="240" width="38" height="38"/>
+  <text class="t" x="456" y="254">Language audit</text>
+  <text class="s" x="456" y="271">LangDetect vs. Lingua → drop mismatches</text>
+  <path class="ln" d="M545 286 V298" marker-end="url(#arr)"/>
+
+  <rect x="400" y="300" width="290" height="54" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.4"/>
+  <use href="#i-funnel" x="408" y="308" width="38" height="38"/>
+  <text class="t" x="456" y="322">Boilerplate &amp; relevance review</text>
+  <text class="s" x="456" y="339">strip recurring prefixes; keep on-topic posts</text>
+  <path class="ln" d="M545 354 V384" marker-end="url(#arr)"/>
+
+  <rect x="400" y="386" width="290" height="68" rx="8" fill="#fff" stroke="#82b366" stroke-width="2.2"/>
+  <use href="#i-docok" x="412" y="393" width="50" height="54"/>
+  <text class="t" x="474" y="410">Topic-modelling corpus</text>
+  <text class="s" x="474" y="428">cleaned, de-duplicated,</text>
+  <text class="s" x="474" y="444">deepfake-relevant posts</text>
+
+  <path class="ln" d="M690 420 H730 V385 H768" marker-end="url(#arr)"/>
+
+  <rect x="750" y="50" width="730" height="450" rx="10" fill="#faf6fc" stroke="#9673a6" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="772" cy="73" r="11" fill="#9673a6"/><text class="num" x="772" y="77.5" text-anchor="middle">3</text>
+  <text class="pt" x="790" y="78">Multilingual Embedding &amp; Density-based Clustering</text>
+
+  <rect x="770" y="90" width="520" height="192" rx="8" fill="#fff" stroke="#9673a6" stroke-dasharray="4 3"/>
+  <text class="s" x="782" y="108" font-weight="bold">Encoder selection</text>
+  <text class="n" x="886" y="108">(same test pipeline: UMAP + HDBSCAN)</text>
+
+  <rect x="785" y="118" width="220" height="150" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="2.4"/>
+  <use href="#i-neural" x="875" y="126" width="40" height="40"/>
+  <text x="895" y="186" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a1a">BGE-M3</text>
+  <text class="s" x="895" y="204" text-anchor="middle">100+ languages · 1024-d · long inputs</text>
+  <text class="s" x="895" y="220" text-anchor="middle">more clusters · lower noise share</text>
+  <text class="s" x="895" y="236" text-anchor="middle">fewer unclustered posts</text>
+  <circle cx="988" cy="135" r="11" fill="#82b366"/>
+  <path d="M983 135l3.5 3.5 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="n" x="895" y="258" text-anchor="middle" fill="#2d6a1f" font-weight="bold">selected</text>
+
+  <text x="1030" y="198" text-anchor="middle" font-size="15" font-weight="bold" fill="#777">vs.</text>
+
+  <rect x="1055" y="118" width="220" height="150" rx="8" fill="#f5f5f5" stroke="#aaa" stroke-width="1.4"/>
+  <use href="#i-neural" x="1145" y="126" width="40" height="40" opacity="0.55"/>
+  <text x="1165" y="186" text-anchor="middle" font-size="14" font-weight="bold" fill="#555">LaBSE</text>
+  <text class="s" x="1165" y="204" text-anchor="middle">109 languages · dual encoder</text>
+  <text class="s" x="1165" y="220" text-anchor="middle">compared on: clusters found,</text>
+  <text class="s" x="1165" y="236" text-anchor="middle">noise share, language entropy</text>
+
+  <path d="M1305 90 H1450 L1466 106 V282 H1305 Z" fill="#fff2cc" stroke="#d6b656" stroke-width="1.3"/>
+  <path d="M1450 90 V106 H1466" fill="none" stroke="#d6b656" stroke-width="1.3"/>
+  <text class="t" x="1317" y="114">Encoding</text>
+  <text class="s" x="1317" y="136">sentence-transformers</text>
+  <text class="s" x="1317" y="153">batched encoding</text>
+  <text class="s" x="1317" y="170">L2-normalised vectors</text>
+  <text class="s" x="1317" y="187">⇒ cosine = dot product</text>
+  <text class="s" x="1317" y="214">Language-agnostic</text>
+  <text class="s" x="1317" y="231">vector space for a</text>
+  <text class="s" x="1317" y="248">multilingual corpus</text>
+
+  <path class="ln" d="M842 268 V328" marker-end="url(#arr)"/>
+
+  <rect x="770" y="330" width="145" height="110" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.4"/>
+  <use href="#i-neural" x="824" y="338" width="36" height="36"/>
+  <text class="t" x="842" y="390" text-anchor="middle">Embeddings</text>
+  <text class="s" x="842" y="406" text-anchor="middle">BGE-M3 dense vectors</text>
+  <text class="s" x="842" y="422" text-anchor="middle">L2-normalised</text>
+  <path class="ln" d="M915 385 H948" marker-end="url(#arr)"/>
+
+  <rect x="950" y="330" width="145" height="110" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.4"/>
+  <use href="#i-umap" x="1004" y="338" width="36" height="36"/>
+  <text class="t" x="1022" y="390" text-anchor="middle">UMAP</text>
+  <text class="s" x="1022" y="406" text-anchor="middle">high-d → low-d manifold</text>
+  <text class="s" x="1022" y="422" text-anchor="middle">cosine metric</text>
+  <path class="ln" d="M1095 385 H1128" marker-end="url(#arr)"/>
+
+  <rect x="1130" y="330" width="145" height="110" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.4"/>
+  <use href="#i-density" x="1184" y="338" width="36" height="36"/>
+  <text class="t" x="1202" y="390" text-anchor="middle">HDBSCAN</text>
+  <text class="s" x="1202" y="406" text-anchor="middle">density-based</text>
+  <text class="s" x="1202" y="422" text-anchor="middle">Euclidean on manifold</text>
+  <path class="ln" d="M1275 385 H1308" marker-end="url(#arr)"/>
+
+  <rect x="1310" y="330" width="145" height="110" rx="8" fill="#fff" stroke="#9673a6" stroke-width="2.4"/>
+  <use href="#i-clusters" x="1364" y="338" width="36" height="36"/>
+  <text class="t" x="1382" y="390" text-anchor="middle">Event-level</text>
+  <text class="t" x="1382" y="405" text-anchor="middle">clusters</text>
+  <text class="s" x="1382" y="422" text-anchor="middle">+ unclustered noise</text>
+
+  <text class="n" x="1040" y="462" text-anchor="middle">Parameters chosen by sensitivity grids — UMAP: n_components × n_neighbors (noise %, stability);</text>
+  <text class="n" x="1040" y="477" text-anchor="middle">HDBSCAN: min_cluster_size × min_samples (noise %, ARI, NMI)</text>
+
+  <path class="ln" d="M1382 440 V525 H230 V598" marker-end="url(#arr)"/>
+  <text class="lbl" x="800" y="518" text-anchor="middle">clusters → per-language slices</text>
+
+  <rect x="20" y="550" width="420" height="410" rx="10" fill="#fffaf3" stroke="#d79b00" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="42" cy="573" r="11" fill="#d79b00"/><text class="num" x="42" y="577.5" text-anchor="middle">4</text>
+  <text class="pt" x="60" y="578">Multilingual Topic Characterization</text>
+
+  <rect x="60" y="600" width="340" height="56" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.4"/>
+  <use href="#i-globe" x="68" y="609" width="38" height="38"/>
+  <text class="t" x="116" y="623">Language slicing</text>
+  <text class="s" x="116" y="640">split each cluster by language (min. slice size)</text>
+  <path class="ln" d="M230 656 V674" marker-end="url(#arr)"/>
+
+  <rect x="60" y="676" width="340" height="56" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.4"/>
+  <use href="#i-stop" x="68" y="685" width="38" height="38"/>
+  <text class="t" x="116" y="699">Stopword removal</text>
+  <text class="s" x="116" y="716">language-specific lists (stopwords-iso)</text>
+  <path class="ln" d="M230 732 V750" marker-end="url(#arr)"/>
+
+  <rect x="60" y="752" width="340" height="56" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.4"/>
+  <use href="#i-bars" x="68" y="761" width="38" height="38"/>
+  <text class="t" x="116" y="775">Per-language c-TF-IDF</text>
+  <text class="s" x="116" y="792">top keywords per language per cluster</text>
+  <path class="ln" d="M230 808 V830" marker-end="url(#arr)"/>
+
+  <rect x="60" y="832" width="340" height="104" rx="8" fill="#fff" stroke="#d79b00" stroke-width="2.2"/>
+  <text class="t" x="76" y="855">Global topics</text>
+  <text class="s" x="76" y="871">each with language-specific sub-topics, e.g.</text>
+  <g font-size="11" font-weight="bold" text-anchor="middle">
+    <rect x="76"  y="881" width="40" height="22" rx="11" fill="#dae8fc" stroke="#6c8ebf"/><text x="96"  y="896">EN</text>
+    <rect x="124" y="881" width="40" height="22" rx="11" fill="#d5e8d4" stroke="#82b366"/><text x="144" y="896">DE</text>
+    <rect x="172" y="881" width="40" height="22" rx="11" fill="#f8cecc" stroke="#b85450"/><text x="192" y="896">RU</text>
+    <rect x="220" y="881" width="40" height="22" rx="11" fill="#fff2cc" stroke="#d6b656"/><text x="240" y="896">IT</text>
+    <rect x="268" y="881" width="56" height="22" rx="11" fill="#f5f5f5" stroke="#999"/><text x="296" y="896">+ more</text>
+  </g>
+  <text class="n" x="76" y="924">→ defining keywords for each language slice</text>
+
+  <path class="ln" d="M400 884 H460 V657 H503" marker-end="url(#arr)"/>
+
+  <rect x="480" y="550" width="1000" height="410" rx="10" fill="#fdf6f6" stroke="#b85450" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="502" cy="573" r="11" fill="#b85450"/><text class="num" x="502" y="577.5" text-anchor="middle">5</text>
+  <text class="pt" x="520" y="578">Super-topic Construction &amp; Qualitative Coding</text>
+
+  <rect x="505" y="600" width="190" height="115" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+  <use href="#i-centroid" x="580" y="608" width="40" height="40"/>
+  <text class="t" x="600" y="668" text-anchor="middle">Cluster centroids</text>
+  <text class="s" x="600" y="685" text-anchor="middle">unit-normalised</text>
+  <text class="s" x="600" y="700" text-anchor="middle">centroid vectors</text>
+  <path class="ln" d="M695 657 H743" marker-end="url(#arr)"/>
+
+  <rect x="745" y="600" width="190" height="115" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+  <use href="#i-dendro" x="820" y="608" width="40" height="40"/>
+  <text class="t" x="840" y="668" text-anchor="middle">Ward agglomerative</text>
+  <text class="s" x="840" y="685" text-anchor="middle">candidate cuts K scored by</text>
+  <text class="s" x="840" y="700" text-anchor="middle">silhouette + merge-height gap</text>
+  <path class="ln" d="M935 657 H983" marker-end="url(#arr)"/>
+
+  <rect x="985" y="600" width="190" height="115" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+  <use href="#i-grid16" x="1060" y="608" width="40" height="40"/>
+  <text class="t" x="1080" y="668" text-anchor="middle">K macro themes</text>
+  <text class="s" x="1080" y="685" text-anchor="middle">stable cut, tractable</text>
+  <text class="s" x="1080" y="700" text-anchor="middle">for human coding</text>
+  <path class="ln" d="M1175 657 H1223" marker-end="url(#arr)"/>
+
+  <rect x="1225" y="600" width="190" height="115" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+  <use href="#i-robot" x="1300" y="608" width="40" height="40"/>
+  <text class="t" x="1320" y="668" text-anchor="middle">LLM theme drafting</text>
+  <text class="s" x="1320" y="685" text-anchor="middle">sub-clusters + keywords, top posts</text>
+  <text class="s" x="1320" y="700" text-anchor="middle">by views + random theme sample</text>
+  <path class="ln" d="M1320 715 V798" marker-end="url(#arr)"/>
+  <text class="lbl" x="1328" y="760">suggested themes</text>
+
+  <rect x="730" y="783" width="460" height="152" rx="10" fill="#fffbea" stroke="#d6b656" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text class="s" x="960" y="950" text-anchor="middle" font-weight="bold" fill="#9a7b12">Human-in-the-loop qualitative coding (3 researchers)</text>
+
+  <rect x="1225" y="800" width="190" height="120" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.4"/>
+  <use href="#i-sheet" x="1300" y="809" width="40" height="40"/>
+  <text class="t" x="1320" y="870" text-anchor="middle">Theme review sheet</text>
+  <text class="s" x="1320" y="887" text-anchor="middle">AI-suggested themes,</text>
+  <text class="s" x="1320" y="902" text-anchor="middle">keywords &amp; messages</text>
+  <path class="ln" d="M1225 860 H1177" marker-end="url(#arr)"/>
+
+  <rect x="985" y="800" width="190" height="120" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.4"/>
+  <use href="#i-people" x="1056" y="807" width="48" height="44"/>
+  <text class="t" x="1080" y="870" text-anchor="middle">Independent coding</text>
+  <text class="s" x="1080" y="887" text-anchor="middle">each researcher accepts,</text>
+  <text class="s" x="1080" y="902" text-anchor="middle">rejects or revises codes</text>
+  <path class="ln" d="M985 860 H937" marker-end="url(#arr)"/>
+
+  <rect x="745" y="800" width="190" height="120" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.4"/>
+  <use href="#i-chat" x="820" y="809" width="40" height="40"/>
+  <text class="t" x="840" y="870" text-anchor="middle">Discussion &amp; consensus</text>
+  <text class="s" x="840" y="887" text-anchor="middle">compare codes,</text>
+  <text class="s" x="840" y="902" text-anchor="middle">resolve disagreements</text>
+  <path class="ln" d="M745 860 H697" marker-end="url(#arr)"/>
+
+  <rect x="505" y="800" width="190" height="120" rx="8" fill="#fff" stroke="#b85450" stroke-width="2.4"/>
+  <use href="#i-award" x="578" y="807" width="44" height="44"/>
+  <text class="t" x="600" y="870" text-anchor="middle">Final key themes</text>
+  <text class="s" x="600" y="887" text-anchor="middle">validated deepfake</text>
+  <text class="s" x="600" y="902" text-anchor="middle">discourse themes</text>
+</svg>
+

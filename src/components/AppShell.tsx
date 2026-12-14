@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
-import { Database, FolderKanban, Layers, LogOut, ShieldCheck } from "lucide-react";
+import { BookOpen, Database, FolderKanban, Layers, LogOut, ShieldCheck } from "lucide-react";
 import { getFirebaseAuth, isFirebaseClientConfigured } from "@/lib/firebase-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +39,7 @@ export function AppShell({ user, children }: AppShellProps) {
     ...(user.role === "coder"
       ? [{ href: "/codes", label: "Human Codes", icon: FolderKanban, match: (p: string) => p.startsWith("/codes") }]
       : []),
+    { href: "/methodology", label: "Methodology", icon: BookOpen, match: (p: string) => p.startsWith("/methodology") },
     ...(user.role === "admin" || user.role === "pi"
       ? [
           {
