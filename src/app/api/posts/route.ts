@@ -6,8 +6,8 @@ import type { ThemeDoc } from "@/lib/importer";
 
 interface PostDoc {
   id: string;
-  theme_id: string;
-  subtopic_id: number;
+  theme_id?: string | null;
+  subtopic_id?: number;
   channel: string;
   date: string;
   lang: string;
@@ -29,9 +29,11 @@ export async function GET(req: Request) {
   const db = getFirestoreDb();
   const { searchParams } = new URL(req.url);
 
+  const source = searchParams.get("source") === "raw" ? "raw" : "consolidated";
   const themeId = searchParams.get("themeId")?.trim() || "";
   const subtopicId = searchParams.get("subtopicId")?.trim() || "";
   const lang = searchParams.get("lang")?.trim().toLowerCase() || "";
+  const month = searchParams.get("month")?.trim() || "";
   const q = searchParams.get("q")?.trim().toLowerCase() || "";
   const sort = searchParams.get("sort") || "views";
   const page = Math.max(1, Number(searchParams.get("page") || 1) || 1);
@@ -49,35 +51,45 @@ export async function GET(req: Request) {
   const themeNameMap = new Map(themes.map((t) => [t.id, t.ai_name]));
   const meta = (metaSnap.data() ?? {}) as {
     languages?: Array<{ lang: string; count: number }>;
+    rawLanguages?: Array<{ lang: string; count: number }>;
+    months?: Array<{ month: string; count: number }>;
+    rawMonths?: Array<{ month: string; count: number }>;
+    totalPosts?: number;
+    totalRawPosts?: number;
   };
 
-  let query: Query = db.collection(COL.posts);
+  let query: Query = db.collection(source === "raw" ? COL.rawPosts : COL.posts);
 
-  if (themeId && themeId !== "all") {
-    query = query.where("theme_id", "==", themeId);
-  }
-  if (subtopicId && subtopicId !== "all" && Number.isFinite(Number(subtopicId))) {
-    query = query.where("subtopic_id", "==", Number(subtopicId));
+  if (source !== "raw") {
+    if (themeId && themeId !== "all") {
+      query = query.where("theme_id", "==", themeId);
+    }
+    if (subtopicId && subtopicId !== "all" && Number.isFinite(Number(subtopicId))) {
+      query = query.where("subtopic_id", "==", Number(subtopicId));
+    }
   }
   if (lang && lang !== "all") {
     query = query.where("lang", "==", lang);
   }
 
+  const hasMonthFilter = Boolean(month && month !== "all");
   const orderField = sort === "forwards" ? "forwards" : sort === "date" ? "date" : "views";
   query = query.orderBy(orderField, "desc");
 
   let posts: PostDoc[] = [];
   let total = 0;
 
-  if (q) {
-    // Substring keyword search across matching filter slice
-    const snap = await query.limit(1500).get();
+  if (q || hasMonthFilter) {
+    const snap = await query.limit(3000).get();
     const filtered = snap.docs
       .map((d) => d.data() as PostDoc)
-      .filter(
-        (p) =>
-          p.text.toLowerCase().includes(q) || p.channel.toLowerCase().includes(q)
-      );
+      .filter((p) => {
+        if (hasMonthFilter && !(p.date || "").startsWith(month)) return false;
+        if (q && !p.text.toLowerCase().includes(q) && !p.channel.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
     total = filtered.length;
     const offset = (page - 1) * pageSize;
     posts = filtered.slice(offset, offset + pageSize);
@@ -89,15 +101,49 @@ export async function GET(req: Request) {
     posts = snap.docs.map((d) => d.data() as PostDoc);
   }
 
+  let monthList = source === "raw" ? meta.rawMonths ?? [] : meta.months ?? [];
+  if (
+    monthList.length === 0 &&
+    (source === "raw" ? (meta.totalRawPosts ?? 0) > 0 : (meta.totalPosts ?? 0) > 0 || posts.length > 0)
+  ) {
+    const colRef = db.collection(source === "raw" ? COL.rawPosts : COL.posts);
+    const dateSnap = await colRef.select("date").get();
+    const mMap = new Map<string, number>();
+    for (const doc of dateSnap.docs) {
+      const d = String(doc.get("date") ?? "").trim();
+      const m = d.length >= 7 ? d.slice(0, 7) : "";
+      if (m) mMap.set(m, (mMap.get(m) ?? 0) + 1);
+    }
+    monthList = Array.from(mMap.entries())
+      .map(([m, count]) => ({ month: m, count }))
+      .sort((a, b) => b.month.localeCompare(a.month));
+    if (monthList.length > 0) {
+      await db
+        .collection(COL.meta)
+        .doc("status")
+        .set(source === "raw" ? { rawMonths: monthList } : { months: monthList }, {
+          merge: true,
+        });
+    }
+  }
+
   return NextResponse.json({
+    source,
     posts: posts.map((p) => ({
       ...p,
-      theme_name: themeNameMap.get(p.theme_id) ?? null,
+      theme_id: p.theme_id ?? null,
+      subtopic_id: p.subtopic_id ?? -1,
+      theme_name: p.theme_id ? themeNameMap.get(p.theme_id) ?? null : null,
     })),
     total,
     page,
     pageSize,
-    languages: meta.languages ?? [],
+    languages: source === "raw" ? meta.rawLanguages ?? [] : meta.languages ?? [],
+    months: monthList,
     themes,
+    counts: {
+      consolidated: meta.totalPosts ?? 0,
+      raw: meta.totalRawPosts ?? 0,
+    },
   });
 }

@@ -7,6 +7,7 @@ export const COL = {
   userInvites: "user_invites",
   themes: "themes",
   posts: "posts",
+  rawPosts: "raw_posts",
   reviews: "reviews",
   humanCodes: "human_codes",
   codeAssignments: "code_assignments",

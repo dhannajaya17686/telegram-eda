@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, FileJson, FileUp, Layers, Loader2, Trash2, UserPlus, Users } from "lucide-react";
+import { BarChart3, Database, Download, FileJson, FileUp, Layers, Loader2, Trash2, UserPlus, Users } from "lucide-react";
+import type { DimensionStats } from "@/lib/stats";
 import { Progress } from "@/components/ui/progress";
 import { AppShell, type AppUser } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
@@ -108,19 +109,23 @@ export default function AdminPage() {
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [humanCodes, setHumanCodes] = useState<AdminHumanCode[]>([]);
   const [codeAssignments, setCodeAssignments] = useState<AdminAssignment[]>([]);
+  const [reliability, setReliability] = useState<DimensionStats | null>(null);
   const [stats, setStats] = useState<{
     totalThemes: number;
     totalPosts: number;
+    totalRawPosts: number;
     totalTranslations: number;
     finalizedCount: number;
   } | null>(null);
   const [meta, setMeta] = useState<{
     jsonImportedAt: string | null;
     parquetImportedAt: string | null;
+    rawImportedAt: string | null;
   } | null>(null);
 
   const [uploadingJson, setUploadingJson] = useState(false);
   const [uploadingPq, setUploadingPq] = useState(false);
+  const [uploadingRaw, setUploadingRaw] = useState(false);
 
   const [editingTheme, setEditingTheme] = useState<AdminTheme | null>(null);
   const [finalName, setFinalName] = useState("");
@@ -150,15 +155,18 @@ export default function AdminPage() {
           reviews: AdminReview[];
           humanCodes: AdminHumanCode[];
           codeAssignments: AdminAssignment[];
+          reliability: DimensionStats;
           stats: {
             totalThemes: number;
             totalPosts: number;
+            totalRawPosts: number;
             totalTranslations: number;
             finalizedCount: number;
           };
           meta: {
             jsonImportedAt: string | null;
             parquetImportedAt: string | null;
+            rawImportedAt: string | null;
           };
         };
         setUsers(data.users);
@@ -168,6 +176,7 @@ export default function AdminPage() {
         setReviews(data.reviews);
         setHumanCodes(data.humanCodes);
         setCodeAssignments(data.codeAssignments);
+        setReliability(data.reliability);
         setStats(data.stats);
         setMeta(data.meta);
       }
@@ -308,9 +317,10 @@ export default function AdminPage() {
     return finalPayload;
   }
 
-  async function handleUpload(type: "json" | "parquet", file: File | undefined) {
+  async function handleUpload(type: "json" | "parquet" | "raw", file: File | undefined) {
     if (!file) return;
-    const setBusy = type === "json" ? setUploadingJson : setUploadingPq;
+    const setBusy =
+      type === "json" ? setUploadingJson : type === "parquet" ? setUploadingPq : setUploadingRaw;
     setBusy(true);
     setOpProgress({
       phase: `Uploading ${file.name} to server...`,
@@ -330,6 +340,8 @@ export default function AdminPage() {
       const data = await readProgressStream(res);
       if (type === "json") {
         toast.success(`Imported ${data?.themes ?? 0} themes into Firestore`);
+      } else if (type === "raw") {
+        toast.success(`Imported ${Number(data?.posts ?? 0).toLocaleString()} raw dataset rows into Firestore`);
       } else {
         toast.success(`Imported ${Number(data?.posts ?? 0).toLocaleString()} posts into Firestore`);
       }
@@ -342,7 +354,10 @@ export default function AdminPage() {
     }
   }
 
-  async function handleDeleteData(scope: "themes" | "posts" | "reviews" | "translations" | "all", label: string) {
+  async function handleDeleteData(
+    scope: "themes" | "posts" | "raw" | "reviews" | "translations" | "all",
+    label: string
+  ) {
     if (!window.confirm(`Are you sure you want to permanently delete ${label} from Firestore?`)) {
       return;
     }
@@ -449,7 +464,7 @@ export default function AdminPage() {
         )}
 
         {stats && (
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-5">
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription>Themes in Firestore</CardDescription>
@@ -461,10 +476,17 @@ export default function AdminPage() {
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>Corpus Posts</CardDescription>
+                <CardDescription>Consolidated Posts</CardDescription>
                 <CardTitle className="text-2xl">{stats.totalPosts.toLocaleString()}</CardTitle>
               </CardHeader>
-              <CardContent className="text-xs text-muted-foreground">From parquet file</CardContent>
+              <CardContent className="text-xs text-muted-foreground">From corpus parquet</CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardDescription>Raw Dataset Posts</CardDescription>
+                <CardTitle className="text-2xl">{stats.totalRawPosts.toLocaleString()}</CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-muted-foreground">Unfiltered raw dataset</CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
@@ -485,7 +507,7 @@ export default function AdminPage() {
 
         {user.role === "admin" && (
           <>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
@@ -554,6 +576,42 @@ export default function AdminPage() {
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     {deletingScope === "posts" ? "Deleting..." : "Delete Corpus Posts"}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Database className="h-4 w-4" />
+                    Upload Raw Dataset (.parquet / .csv / .json)
+                  </CardTitle>
+                  <CardDescription>
+                    Last imported: {meta?.rawImportedAt ? new Date(meta.rawImportedAt).toLocaleString() : "—"}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-wrap items-center gap-2">
+                  <Label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted/50">
+                    <FileUp className="h-4 w-4" />
+                    <span>{uploadingRaw ? "Importing raw..." : "Choose raw file"}</span>
+                    <input
+                      type="file"
+                      accept=".parquet,.csv,.json,.xlsx,.xls"
+                      className="hidden"
+                      disabled={uploadingRaw}
+                      onChange={(e) => handleUpload("raw", e.target.files?.[0])}
+                    />
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="text-destructive hover:text-destructive gap-1.5"
+                    disabled={deletingScope !== null}
+                    onClick={() => handleDeleteData("raw", "all raw dataset posts")}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {deletingScope === "raw" ? "Deleting..." : "Delete Raw Dataset"}
                   </Button>
                 </CardContent>
               </Card>
@@ -802,6 +860,114 @@ export default function AdminPage() {
               </CardContent>
             </Card>
           </>
+        )}
+
+        {reliability && (
+          <Card>
+            <CardHeader>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <BarChart3 className="h-4 w-4" />
+                    Inter-Rater Reliability (Accept vs. Reject)
+                  </CardTitle>
+                  <CardDescription>
+                    Pairwise Cohen&apos;s κ and multi-coder agreement across Coder 1, Coder 2, and Coder 3.
+                  </CardDescription>
+                </div>
+                {reliability.prevalenceWarning && (
+                  <Badge variant="outline" className="text-amber-700 border-amber-400">
+                    High prevalence ({Math.round((reliability.dominantCodeProportion ?? 0) * 100)}%) — Gwet&apos;s AC1 recommended
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="rounded-lg border p-3">
+                  <div className="text-xs text-muted-foreground">Light&apos;s Mean Cohen&apos;s κ</div>
+                  <div className="text-xl font-semibold tabular-nums mt-0.5">
+                    {reliability.lightsMeanKappa !== null ? reliability.lightsMeanKappa.toFixed(3) : "—"}
+                  </div>
+                </div>
+                <div className="rounded-lg border p-3">
+                  <div className="text-xs text-muted-foreground">Fleiss&apos; κ</div>
+                  <div className="text-xl font-semibold tabular-nums mt-0.5">
+                    {reliability.fleissKappa !== null ? reliability.fleissKappa.toFixed(3) : "—"}
+                  </div>
+                  {reliability.fleissCI.low !== null && reliability.fleissCI.high !== null && (
+                    <div className="text-[11px] text-muted-foreground">
+                      95% CI [{reliability.fleissCI.low.toFixed(2)}, {reliability.fleissCI.high.toFixed(2)}]
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-lg border p-3">
+                  <div className="text-xs text-muted-foreground">Krippendorff&apos;s α</div>
+                  <div className="text-xl font-semibold tabular-nums mt-0.5">
+                    {reliability.krippendorffAlpha !== null ? reliability.krippendorffAlpha.toFixed(3) : "—"}
+                  </div>
+                  {reliability.alphaCI.low !== null && reliability.alphaCI.high !== null && (
+                    <div className="text-[11px] text-muted-foreground">
+                      95% CI [{reliability.alphaCI.low.toFixed(2)}, {reliability.alphaCI.high.toFixed(2)}]
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-lg border p-3">
+                  <div className="text-xs text-muted-foreground">Gwet&apos;s AC1</div>
+                  <div className="text-xl font-semibold tabular-nums mt-0.5">
+                    {reliability.gwetAC1 !== null ? reliability.gwetAC1.toFixed(3) : "—"}
+                  </div>
+                  {reliability.ac1CI.low !== null && reliability.ac1CI.high !== null && (
+                    <div className="text-[11px] text-muted-foreground">
+                      95% CI [{reliability.ac1CI.low.toFixed(2)}, {reliability.ac1CI.high.toFixed(2)}]
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-lg border p-3">
+                  <div className="text-xs text-muted-foreground">Exact Agreement</div>
+                  <div className="text-xl font-semibold tabular-nums mt-0.5">
+                    {reliability.percentAgreement !== null
+                      ? `${(reliability.percentAgreement * 100).toFixed(1)}%`
+                      : "—"}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Across {reliability.nPosts} themes
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-md border overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Coder Pair</TableHead>
+                      <TableHead className="text-right">Themes Compared</TableHead>
+                      <TableHead className="text-right">Cohen&apos;s κ</TableHead>
+                      <TableHead className="text-right">% Agreement</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {reliability.pairwise.map((pair) => (
+                      <TableRow key={`${pair.coderAId}-${pair.coderBId}`}>
+                        <TableCell className="font-medium">
+                          {pair.coderAName} vs {pair.coderBName}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{pair.nPosts}</TableCell>
+                        <TableCell className="text-right tabular-nums font-medium">
+                          {pair.cohensKappa !== null ? pair.cohensKappa.toFixed(3) : "—"}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {pair.percentAgreement !== null
+                            ? `${(pair.percentAgreement * 100).toFixed(1)}%`
+                            : "—"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         <Card>

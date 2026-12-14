@@ -2,7 +2,8 @@ import * as XLSX from "xlsx";
 import { NextResponse } from "next/server";
 import { getSessionUser, invalidateUserCache, type CoderSlot, type UserRole } from "@/lib/auth";
 import { COL, getFirestoreDb } from "@/lib/firebase-admin";
-import { importParquetBuffer, importThemesJson, type ThemeDoc } from "@/lib/importer";
+import { importParquetBuffer, importRawDatasetBuffer, importThemesJson, type ThemeDoc } from "@/lib/importer";
+import { computeDimensionReliability } from "@/lib/stats";
 
 const CODER_SLOTS: Array<{ slot: CoderSlot; label: string }> = [
   { slot: "coder1", label: "Coder 1" },
@@ -157,9 +158,45 @@ export async function GET(req: Request) {
       return [hc.coder_slot, hc.name, hc.description, items];
     });
 
+    const ratingsByTheme = themes.map((t) =>
+      CODER_SLOTS.map((c) => {
+        const rev = reviews.find((r) => r.theme_id === t.id && r.coder_slot === c.slot);
+        return rev?.decision ?? null;
+      })
+    );
+
+    const reliability = computeDimensionReliability({
+      coders: CODER_SLOTS.map((c, idx) => ({ id: idx + 1, name: c.label })),
+      codes: [
+        { codeKey: "accept", label: "Accept AI Theme" },
+        { codeKey: "reject", label: "Reject & Rename" },
+      ],
+      ratingsByPost: ratingsByTheme,
+      bootstrapIterations: 1000,
+    });
+
+    const relRows: unknown[][] = [
+      ["Metric", "Value", "95% CI Low", "95% CI High"],
+      ["Themes Evaluated", reliability.nPosts, "", ""],
+      ["Percent Agreement", reliability.percentAgreement !== null ? `${(reliability.percentAgreement * 100).toFixed(1)}%` : "N/A", "", ""],
+      ["Light's Mean Cohen's Kappa", reliability.lightsMeanKappa?.toFixed(4) ?? "N/A", "", ""],
+      ["Fleiss' Kappa", reliability.fleissKappa?.toFixed(4) ?? "N/A", reliability.fleissCI.low?.toFixed(4) ?? "", reliability.fleissCI.high?.toFixed(4) ?? ""],
+      ["Krippendorff's Alpha", reliability.krippendorffAlpha?.toFixed(4) ?? "N/A", reliability.alphaCI.low?.toFixed(4) ?? "", reliability.alphaCI.high?.toFixed(4) ?? ""],
+      ["Gwet's AC1", reliability.gwetAC1?.toFixed(4) ?? "N/A", reliability.ac1CI.low?.toFixed(4) ?? "", reliability.ac1CI.high?.toFixed(4) ?? ""],
+      [],
+      ["Pairwise Comparison", "Themes Compared (n)", "Cohen's Kappa", "Percent Agreement"],
+      ...reliability.pairwise.map((p) => [
+        `${p.coderAName} vs ${p.coderBName}`,
+        p.nPosts,
+        p.cohensKappa?.toFixed(4) ?? "N/A",
+        p.percentAgreement !== null ? `${(p.percentAgreement * 100).toFixed(1)}%` : "N/A",
+      ]),
+    ];
+
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([reviewHeader, ...reviewRows]), "Review");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([hcHeader, ...hcRows]), "Human_Codes");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(relRows), "Reliability_Stats");
     const outBuf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
 
     return new NextResponse(new Uint8Array(outBuf), {
@@ -173,8 +210,27 @@ export async function GET(req: Request) {
   const meta = (metaSnap.data() ?? {}) as {
     jsonImportedAt?: string | null;
     parquetImportedAt?: string | null;
+    rawImportedAt?: string | null;
     totalPosts?: number;
+    totalRawPosts?: number;
   };
+
+  const ratingsByTheme = themes.map((t) =>
+    CODER_SLOTS.map((c) => {
+      const rev = reviews.find((r) => r.theme_id === t.id && r.coder_slot === c.slot);
+      return rev?.decision ?? null;
+    })
+  );
+
+  const reliability = computeDimensionReliability({
+    coders: CODER_SLOTS.map((c, idx) => ({ id: idx + 1, name: c.label })),
+    codes: [
+      { codeKey: "accept", label: "Accept AI Theme" },
+      { codeKey: "reject", label: "Reject & Rename" },
+    ],
+    ratingsByPost: ratingsByTheme,
+    bootstrapIterations: 1000,
+  });
 
   return NextResponse.json({
     users,
@@ -184,15 +240,18 @@ export async function GET(req: Request) {
     reviews,
     humanCodes,
     codeAssignments,
+    reliability,
     stats: {
       totalThemes: themes.length,
       totalPosts: meta.totalPosts ?? 0,
+      totalRawPosts: meta.totalRawPosts ?? 0,
       totalTranslations: transCountSnap.data().count,
       finalizedCount: themes.filter((t) => Boolean(t.final_name)).length,
     },
     meta: {
       jsonImportedAt: meta.jsonImportedAt ?? null,
       parquetImportedAt: meta.parquetImportedAt ?? null,
+      rawImportedAt: meta.rawImportedAt ?? null,
     },
   });
 }
@@ -247,7 +306,7 @@ export async function POST(req: Request) {
       name?: string;
       role?: UserRole;
       coderSlot?: CoderSlot | null;
-      scope?: "themes" | "posts" | "reviews" | "translations" | "all";
+      scope?: "themes" | "posts" | "raw" | "reviews" | "translations" | "all";
     };
 
     if (body.action === "add_invite") {
@@ -325,6 +384,7 @@ export async function POST(req: Request) {
         const targetCols: string[] = [];
         if (scope === "themes" || scope === "all") targetCols.push(COL.themes, COL.finalNames);
         if (scope === "posts" || scope === "all") targetCols.push(COL.posts);
+        if (scope === "raw" || scope === "all") targetCols.push(COL.rawPosts);
         if (scope === "reviews" || scope === "all") {
           targetCols.push(COL.reviews, COL.humanCodes, COL.codeAssignments, COL.finalNames);
         }
@@ -370,7 +430,13 @@ export async function POST(req: Request) {
           await db
             .collection(COL.meta)
             .doc("status")
-            .set({ parquetImportedAt: null, totalPosts: 0, languages: [] }, { merge: true });
+            .set({ parquetImportedAt: null, totalPosts: 0, languages: [], months: [] }, { merge: true });
+        }
+        if (scope === "raw" || scope === "all") {
+          await db
+            .collection(COL.meta)
+            .doc("status")
+            .set({ rawImportedAt: null, totalRawPosts: 0, rawLanguages: [], rawMonths: [] }, { merge: true });
         }
 
         return deleted;
@@ -427,5 +493,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, type: "parquet", ...result });
   }
 
-  return NextResponse.json({ error: "type must be 'json' or 'parquet'" }, { status: 400 });
+  if (type === "raw") {
+    const ab = await file.arrayBuffer();
+    if (wantStream) {
+      return makeNdjsonStream(async (emit) => {
+        const result = await importRawDatasetBuffer(ab, file.name, (p) => {
+          emit({ type: "progress", ...p });
+        });
+        emit({ type: "done", ok: true, typeName: "raw", ...result });
+      });
+    }
+    const result = await importRawDatasetBuffer(ab, file.name);
+    return NextResponse.json({ ok: true, type: "raw", ...result });
+  }
+
+  return NextResponse.json({ error: "type must be 'json', 'parquet', or 'raw'" }, { status: 400 });
 }

@@ -18,10 +18,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface PostRow {
   id: string;
-  theme_id: string;
+  theme_id: string | null;
   theme_name: string | null;
   subtopic_id: number;
   channel: string;
@@ -38,10 +39,23 @@ interface LangOption {
   count: number;
 }
 
+interface MonthOption {
+  month: string;
+  count: number;
+}
+
 interface ThemeOption {
   id: string;
   ai_name: string;
   post_count: number;
+}
+
+function formatMonthLabel(ym: string): string {
+  const [y, m] = ym.split("-");
+  const idx = Number(m) - 1;
+  if (!y || idx < 0 || idx > 11) return ym;
+  const d = new Date(Date.UTC(Number(y), idx, 1));
+  return d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 function DatasetExplorerContent() {
@@ -49,9 +63,13 @@ function DatasetExplorerContent() {
   const searchParams = useSearchParams();
 
   const [user, setUser] = useState<AppUser | null>(null);
+  const [source, setSource] = useState<"consolidated" | "raw">(
+    searchParams.get("source") === "raw" ? "raw" : "consolidated"
+  );
   const [themeId, setThemeId] = useState(searchParams.get("themeId") || "all");
   const [subtopicId, setSubtopicId] = useState(searchParams.get("subtopicId") || "");
   const [lang, setLang] = useState("all");
+  const [month, setMonth] = useState("all");
   const [sort, setSort] = useState("views");
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
@@ -59,7 +77,12 @@ function DatasetExplorerContent() {
 
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<{ consolidated: number; raw: number }>({
+    consolidated: 0,
+    raw: 0,
+  });
   const [languages, setLanguages] = useState<LangOption[]>([]);
+  const [months, setMonths] = useState<MonthOption[]>([]);
   const [themes, setThemes] = useState<ThemeOption[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -69,9 +92,11 @@ function DatasetExplorerContent() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (themeId !== "all") params.set("themeId", themeId);
-      if (subtopicId) params.set("subtopicId", subtopicId);
+      params.set("source", source);
+      if (source !== "raw" && themeId !== "all") params.set("themeId", themeId);
+      if (source !== "raw" && subtopicId) params.set("subtopicId", subtopicId);
       if (lang !== "all") params.set("lang", lang);
+      if (month !== "all") params.set("month", month);
       if (appliedQuery) params.set("q", appliedQuery);
       params.set("sort", sort);
       params.set("page", String(page));
@@ -87,17 +112,21 @@ function DatasetExplorerContent() {
           posts: PostRow[];
           total: number;
           languages: LangOption[];
+          months: MonthOption[];
           themes: ThemeOption[];
+          counts?: { consolidated: number; raw: number };
         };
         setPosts(data.posts);
         setTotal(data.total);
-        setLanguages(data.languages);
-        setThemes(data.themes);
+        setLanguages(data.languages ?? []);
+        setMonths(data.months ?? []);
+        setThemes(data.themes ?? []);
+        if (data.counts) setCounts(data.counts);
       }
     } finally {
       setLoading(false);
     }
-  }, [themeId, subtopicId, lang, appliedQuery, sort, page, router]);
+  }, [source, themeId, subtopicId, lang, month, appliedQuery, sort, page, router]);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -130,17 +159,40 @@ function DatasetExplorerContent() {
   return (
     <AppShell user={user}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Multilingual Dataset Explorer</h1>
-          <p className="text-sm text-muted-foreground">
-            Browse, search, and translate all {total.toLocaleString()} matching posts from the consolidated corpus.
-          </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Multilingual Dataset Explorer</h1>
+            <p className="text-sm text-muted-foreground">
+              Browse, search, and translate all {total.toLocaleString()} matching posts from the{" "}
+              {source === "raw" ? "raw dataset" : "consolidated corpus"}.
+            </p>
+          </div>
+          <Tabs
+            value={source}
+            onValueChange={(v) => {
+              setSource(v as "consolidated" | "raw");
+              setLang("all");
+              setMonth("all");
+              setPage(1);
+            }}
+          >
+            <TabsList>
+              <TabsTrigger value="consolidated">
+                Consolidated Corpus ({counts.consolidated.toLocaleString()})
+              </TabsTrigger>
+              <TabsTrigger value="raw">
+                Raw Dataset ({counts.raw.toLocaleString()})
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
         <Card>
           <CardHeader className="pb-4">
             <CardTitle className="text-base">Filters</CardTitle>
-            <CardDescription>Filter by AI theme, language, or keyword across channels and messages.</CardDescription>
+            <CardDescription>
+              Filter by {source === "raw" ? "month, language, or keyword" : "theme, month, language, or keyword"}.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <form
@@ -156,30 +208,52 @@ function DatasetExplorerContent() {
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search message text or channel name..."
+                  placeholder="Search message text..."
                   className="pl-9"
                 />
               </div>
               <Button type="submit">Search</Button>
             </form>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className={`grid gap-3 ${source === "raw" ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+              {source !== "raw" && (
+                <Select
+                  value={themeId}
+                  onValueChange={(v) => {
+                    setThemeId(v);
+                    setSubtopicId("");
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="All themes" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Themes</SelectItem>
+                    {themes.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.id === "NOISE" ? "NOISE" : `Theme ${t.id}`} — {t.ai_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+
               <Select
-                value={themeId}
+                value={month}
                 onValueChange={(v) => {
-                  setThemeId(v);
-                  setSubtopicId("");
+                  setMonth(v);
                   setPage(1);
                 }}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="All themes" />
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="All months" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Themes</SelectItem>
-                  {themes.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.id === "NOISE" ? "NOISE" : `Theme ${t.id}`} — {t.ai_name}
+                  <SelectItem value="all">All Months ({months.length})</SelectItem>
+                  {months.map((m) => (
+                    <SelectItem key={m.month} value={m.month}>
+                      {formatMonthLabel(m.month)} ({m.count.toLocaleString()})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -192,7 +266,7 @@ function DatasetExplorerContent() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="All languages" />
                 </SelectTrigger>
                 <SelectContent>
@@ -212,7 +286,7 @@ function DatasetExplorerContent() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -223,7 +297,7 @@ function DatasetExplorerContent() {
               </Select>
             </div>
 
-            {(subtopicId || appliedQuery) && (
+            {(subtopicId || appliedQuery || month !== "all") && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {subtopicId && (
                   <Badge variant="secondary" className="gap-1">
@@ -232,6 +306,21 @@ function DatasetExplorerContent() {
                       type="button"
                       onClick={() => {
                         setSubtopicId("");
+                        setPage(1);
+                      }}
+                      className="ml-1 hover:text-foreground"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                )}
+                {month !== "all" && (
+                  <Badge variant="secondary" className="gap-1">
+                    Month: {formatMonthLabel(month)}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMonth("all");
                         setPage(1);
                       }}
                       className="ml-1 hover:text-foreground"
@@ -281,7 +370,11 @@ function DatasetExplorerContent() {
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary">
-                        {post.theme_id === "NOISE" ? "NOISE" : `Theme ${post.theme_id}`}
+                        {post.theme_id
+                          ? post.theme_id === "NOISE"
+                            ? "NOISE"
+                            : `Theme ${post.theme_id}`
+                          : "Raw Dataset"}
                       </Badge>
                       {post.subtopic_id !== -1 && (
                         <Badge variant="outline">Sub-topic {post.subtopic_id}</Badge>
@@ -361,4 +454,3 @@ export default function DatasetPage() {
     </Suspense>
   );
 }
-

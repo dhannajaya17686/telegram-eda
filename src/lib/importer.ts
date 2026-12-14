@@ -1,3 +1,4 @@
+import * as XLSX from "xlsx";
 import { parquetReadObjects } from "hyparquet";
 import { COL, getFirestoreDb } from "./firebase-admin";
 
@@ -269,6 +270,7 @@ export async function importParquetBuffer(
   const rows = await parquetReadObjects({ file: buf });
 
   const langCounts = new Map<string, number>();
+  const monthCounts = new Map<string, number>();
   const postsByTheme = new Map<
     string,
     Array<{
@@ -294,8 +296,13 @@ export async function importParquetBuffer(
     const text = String(r.text ?? r.cleaned_text ?? "").trim();
     const lang = String(r.detected_lang ?? r.lang_lingua ?? "").trim().toLowerCase();
 
+    const date = toDateIso(r.timestamp);
+    const month = date ? date.slice(0, 7) : "";
     if (lang) {
       langCounts.set(lang, (langCounts.get(lang) ?? 0) + 1);
+    }
+    if (month) {
+      monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
     }
 
     const doc = {
@@ -303,7 +310,8 @@ export async function importParquetBuffer(
       theme_id: themeId,
       subtopic_id: subId,
       channel: String(r.feedName ?? "").trim(),
-      date: toDateIso(r.timestamp),
+      date,
+      month,
       lang,
       views: toNum(r.views, 0),
       forwards: toNum(r.forwards, 0),
@@ -464,6 +472,10 @@ export async function importParquetBuffer(
     .map(([lang, count]) => ({ lang, count }))
     .sort((a, b) => b.count - a.count);
 
+  const months = Array.from(monthCounts.entries())
+    .map(([month, count]) => ({ month, count }))
+    .sort((a, b) => b.month.localeCompare(a.month));
+
   await db
     .collection(COL.meta)
     .doc("status")
@@ -472,9 +484,133 @@ export async function importParquetBuffer(
         parquetImportedAt: new Date().toISOString(),
         totalPosts: parsedPosts.length,
         languages,
+        months,
       },
       { merge: true }
     );
 
   return { posts: parsedPosts.length, languages: languages.length };
+}
+
+export async function importRawDatasetBuffer(
+  buf: ArrayBuffer,
+  filename: string,
+  onProgress?: (p: { phase: string; done: number; total: number }) => void
+) {
+  onProgress?.({ phase: `Parsing ${filename}...`, done: 0, total: 1 });
+  const lower = filename.toLowerCase();
+  let rows: Array<Record<string, unknown>> = [];
+
+  if (lower.endsWith(".parquet")) {
+    rows = (await parquetReadObjects({ file: buf })) as Array<Record<string, unknown>>;
+  } else if (lower.endsWith(".json")) {
+    const text = new TextDecoder().decode(buf);
+    const parsed = JSON.parse(text) as unknown;
+    if (Array.isArray(parsed)) {
+      rows = parsed as Array<Record<string, unknown>>;
+    } else if (parsed && typeof parsed === "object") {
+      const obj = parsed as Record<string, unknown>;
+      const arr = obj.rows ?? obj.data ?? obj.posts ?? obj.messages;
+      if (Array.isArray(arr)) rows = arr as Array<Record<string, unknown>>;
+    }
+  } else if (lower.endsWith(".csv") || lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
+    const wb = XLSX.read(Buffer.from(buf), { type: "buffer" });
+    const firstSheet = wb.Sheets[wb.SheetNames[0]];
+    if (firstSheet) {
+      rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet);
+    }
+  } else {
+    throw new Error("Unsupported raw dataset format. Please upload .parquet, .csv, or .json.");
+  }
+
+  const db = getFirestoreDb();
+  const langCounts = new Map<string, number>();
+  const monthCounts = new Map<string, number>();
+
+  const parsedPosts = rows.map((r, i) => {
+    const rawId = getField(r, "id", "post_id", "message_id") ?? `raw_${i}`;
+    const id = String(rawId).replace(/\//g, "_");
+    const text = String(
+      getField(r, "text", "message", "cleaned_text", "content", "body") ?? ""
+    ).trim();
+    const lang = String(
+      getField(r, "detected_lang", "lang", "language", "lang_lingua") ?? ""
+    )
+      .trim()
+      .toLowerCase();
+    const channel = String(
+      getField(r, "feedName", "channel", "channel_name", "source") ?? ""
+    ).trim();
+    const dateVal = getField(r, "timestamp", "date", "created_at");
+    const date =
+      typeof dateVal === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateVal)
+        ? dateVal.slice(0, 10)
+        : toDateIso(dateVal);
+
+    const month = date ? date.slice(0, 7) : "";
+    if (lang) {
+      langCounts.set(lang, (langCounts.get(lang) ?? 0) + 1);
+    }
+    if (month) {
+      monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
+    }
+
+    return {
+      id,
+      channel,
+      channel_id: String(getField(r, "channel_id") ?? "").trim(),
+      message_id: String(getField(r, "message_id") ?? "").trim(),
+      date,
+      month,
+      lang,
+      views: toNum(getField(r, "views", "view_count"), 0),
+      forwards: toNum(getField(r, "forwards", "forward_count"), 0),
+      followers: toNum(getField(r, "feedFollowers", "followers"), 0),
+      text,
+    };
+  });
+
+  const CHUNK = 400;
+  onProgress?.({
+    phase: "Uploading raw dataset to Firestore",
+    done: 0,
+    total: Math.max(1, parsedPosts.length),
+  });
+
+  for (let i = 0; i < parsedPosts.length; i += CHUNK) {
+    const batch = db.batch();
+    const slice = parsedPosts.slice(i, i + CHUNK);
+    for (const p of slice) {
+      batch.set(db.collection(COL.rawPosts).doc(p.id), p);
+    }
+    await batch.commit();
+    onProgress?.({
+      phase: "Uploading raw dataset to Firestore",
+      done: Math.min(i + slice.length, parsedPosts.length),
+      total: Math.max(1, parsedPosts.length),
+    });
+  }
+
+  const rawLanguages = Array.from(langCounts.entries())
+    .map(([lang, count]) => ({ lang, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const rawMonths = Array.from(monthCounts.entries())
+    .map(([month, count]) => ({ month, count }))
+    .sort((a, b) => b.month.localeCompare(a.month));
+
+  await db
+    .collection(COL.meta)
+    .doc("status")
+    .set(
+      {
+        rawImportedAt: new Date().toISOString(),
+        totalRawPosts: parsedPosts.length,
+        rawLanguages,
+        rawMonths,
+      },
+      { merge: true }
+    );
+
+  return { posts: parsedPosts.length, languages: rawLanguages.length };
 }
